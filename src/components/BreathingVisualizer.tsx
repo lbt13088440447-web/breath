@@ -3,12 +3,12 @@ import { motion, AnimatePresence } from 'motion/react';
 
 // 4-7-8 Breathing Technique
 const PHASES = [
-  { text: '吸气', duration: 4000, scale: 1.3, opacity: 1.0, detail: '持续 4 秒', ease: "easeInOut" },
-  { text: '屏息', duration: 7000, scale: 1.35, opacity: 0.9, detail: '保持 7 秒', ease: "linear" },
-  { text: '呼气', duration: 8000, scale: 0.8, opacity: 0.7, detail: '缓慢呼出 8 秒', ease: "easeInOut" },
+  { text: '吸气', duration: 4000, scale: 1.3, opacity: 1.0, detail: '感受腹部缓缓隆起', ease: "easeInOut" },
+  { text: '屏息', duration: 7000, scale: 1.35, opacity: 0.9, detail: '静静感受气息停留', ease: "linear" },
+  { text: '呼气', duration: 8000, scale: 0.8, opacity: 0.7, detail: '体会腹部自然回落', ease: "easeInOut" },
 ];
 
-export function BreathingVisualizer() {
+export function BreathingVisualizer({ isRewarded = false }: { isRewarded?: boolean }) {
   const [phaseIndex, setPhaseIndex] = useState(0);
 
   useEffect(() => {
@@ -38,13 +38,21 @@ export function BreathingVisualizer() {
 
   const phase = PHASES[phaseIndex];
 
+  // Dynamic classes based on reward state
+  const ring1Class = isRewarded ? "border-rose-400/30" : "border-teal-400/20";
+  const ring2Class = isRewarded ? "border-rose-400/20" : "border-teal-400/10";
+  const coreClass = isRewarded 
+    ? "from-rose-600/40 to-rose-400/40 shadow-[0_0_80px_rgba(244,63,94,0.4)]" 
+    : "from-teal-600/30 to-emerald-400/30 shadow-[0_0_80px_rgba(45,212,191,0.3)]";
+  const detailTextClass = isRewarded ? "text-rose-200/60" : "text-teal-200/50";
+
   return (
     <div className="flex flex-col items-center justify-center w-full">
       {/* Central Breathing Orb */}
       <div className="relative w-[240px] h-[240px] md:w-[320px] md:h-[320px] flex items-center justify-center">
         {/* Outer Ring / Plant aura */}
         <motion.div
-           className="absolute inset-0 rounded-full border border-teal-400/20"
+           className={`absolute inset-0 rounded-full border transition-colors duration-1000 ${ring1Class}`}
            animate={{ 
              scale: phase.scale * 1.25,
              rotate: phaseIndex === 0 ? 45 : (phaseIndex === 1 ? 90 : 0),
@@ -53,7 +61,7 @@ export function BreathingVisualizer() {
            transition={{ duration: phase.duration / 1000, ease: phase.ease }}
         />
         <motion.div
-           className="absolute inset-0 rounded-full border border-teal-400/10"
+           className={`absolute inset-0 rounded-full border transition-colors duration-1000 ${ring2Class}`}
            animate={{ 
              scale: phase.scale * 1.5,
              rotate: phaseIndex === 0 ? -45 : (phaseIndex === 1 ? -90 : 0),
@@ -64,7 +72,7 @@ export function BreathingVisualizer() {
         
         {/* Glowing Core / Seed */}
         <motion.div
-          className="w-36 h-36 md:w-48 md:h-48 rounded-full bg-gradient-to-tr from-teal-600/30 to-emerald-400/30 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-[0_0_80px_rgba(45,212,191,0.3)]"
+          className={`w-36 h-36 md:w-48 md:h-48 rounded-full bg-gradient-to-tr backdrop-blur-xl border border-white/20 flex items-center justify-center transition-all duration-1000 ${coreClass}`}
           animate={{ scale: phase.scale }}
           transition={{ duration: phase.duration / 1000, ease: phase.ease }}
         >
@@ -102,7 +110,7 @@ export function BreathingVisualizer() {
             <h1 className="text-4xl md:text-7xl font-light text-white/90 tracking-widest leading-none mb-3 md:mb-4 font-serif">
               {phase.text}
             </h1>
-            <p className="font-sans text-[10px] md:text-xs uppercase tracking-[0.3em] md:tracking-[0.5em] text-teal-200/50">
+            <p className={`font-sans text-[10px] md:text-xs uppercase tracking-[0.3em] md:tracking-[0.5em] transition-colors duration-1000 ${detailTextClass}`}>
               {phase.detail}
             </p>
           </motion.div>

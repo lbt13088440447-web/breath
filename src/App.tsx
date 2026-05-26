@@ -1,23 +1,39 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Leaf, Maximize2 } from 'lucide-react';
+import { Leaf, Maximize2, Volume2, VolumeX } from 'lucide-react';
 import { BreathingVisualizer } from './components/BreathingVisualizer';
-import { FloatingThoughts } from './components/FloatingThoughts';
+import { cosmicSynth } from './utils/audio';
 
 export default function App() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [thoughtsCleared, setThoughtsCleared] = useState(0);
   const [timeSpent, setTimeSpent] = useState(0);
+  const [rewardAchieved, setRewardAchieved] = useState(false);
+  const [showRewardNotification, setShowRewardNotification] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
-    if (isPlaying) {
-      interval = setInterval(() => {
-        setTimeSpent((prev) => prev + 1);
-      }, 1000);
+    if (soundEnabled) {
+      cosmicSynth.start();
+    } else {
+      cosmicSynth.stop();
     }
+    return () => cosmicSynth.stop();
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTimeSpent((prev) => {
+        const next = prev + 1;
+        // 5分钟 = 300秒
+        if (next === 300 && !rewardAchieved) {
+          setRewardAchieved(true);
+          setShowRewardNotification(true);
+          setTimeout(() => setShowRewardNotification(false), 8000);
+        }
+        return next;
+      });
+    }, 1000);
     return () => clearInterval(interval);
-  }, [isPlaying]);
+  }, [rewardAchieved]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -38,48 +54,30 @@ export default function App() {
       <div className="absolute inset-0 atmosphere z-0" />
       
       <AnimatePresence mode="wait">
-        {!isPlaying ? (
-          <motion.div
-            key="start"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 1.5 } }}
-            className="absolute inset-0 z-30 flex flex-col items-center justify-center pointer-events-auto px-4"
-          >
-            <div className="flex flex-col items-center text-center max-w-sm mx-auto w-full">
-              <Leaf className="w-8 h-8 md:w-10 md:h-10 text-teal-400 mb-8 opacity-80" />
-              <h1 className="text-4xl md:text-5xl mb-6 tracking-widest font-light">放下</h1>
-              <p className="text-white/50 mb-12 font-sans tracking-widest text-[10px] md:text-xs leading-loose font-light">
-                跟随呼吸，轻触思绪<br/>
-                让一切自然消散
-              </p>
-              
-              <button
-                onClick={() => setIsPlaying(true)}
-                className="px-8 py-3 rounded-full text-white/80 text-[10px] md:text-xs tracking-[0.4em] hover:text-white hover:bg-white/5 transition-all duration-500 ease-out font-sans uppercase"
-              >
-                开始
-              </button>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="game"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: 2, delay: 0.5 } }}
-            className="absolute inset-0 z-10 flex flex-col"
-          >
+        <motion.div
+          key="game"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 2, delay: 0.5 } }}
+          className="absolute inset-0 z-10 flex flex-col"
+        >
             {/* Top Navigation Bar */}
             <nav className="flex justify-between items-center px-6 md:px-12 py-8 md:py-10 z-30 pointer-events-auto">
               <div className="flex flex-col">
-                <span className="text-[9px] md:text-[10px] tracking-[0.2em] text-teal-300 opacity-60 mb-1 font-sans">当前路径</span>
-                <span className="text-lg md:text-xl font-light text-white italic">宁静之海</span>
+                <span className={`text-[9px] md:text-[10px] tracking-[0.2em] opacity-60 mb-1 font-sans transition-colors duration-1000 ${rewardAchieved ? 'text-rose-300' : 'text-teal-300'}`}>
+                  {rewardAchieved ? '新境界' : '当前路径'}
+                </span>
+                <span className="text-lg md:text-xl font-light text-white italic transition-colors duration-1000">
+                  {rewardAchieved ? '心之绽放' : '宁静之海'}
+                </span>
               </div>
               <div className="flex items-center space-x-4 md:space-x-8">
-                <div className="flex flex-col items-end">
-                  <span className="text-[9px] md:text-[10px] tracking-[0.2em] text-teal-300 opacity-60 mb-1 font-sans">已释放思绪</span>
-                  <span className="text-lg md:text-xl font-light text-white tabular-nums">{thoughtsCleared}</span>
-                </div>
+                <button 
+                  onClick={() => setSoundEnabled(!soundEnabled)}
+                  className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-white/5 transition-colors"
+                  title={soundEnabled ? "关闭声音" : "开启声音"}
+                >
+                  {soundEnabled ? <Volume2 className="w-4 h-4 md:w-5 md:h-5" /> : <VolumeX className="w-4 h-4 md:w-5 md:h-5" />}
+                </button>
                 <button 
                   onClick={toggleFullscreen}
                   className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-white/5 transition-colors hidden sm:flex"
@@ -103,38 +101,47 @@ export default function App() {
               <div className="w-px h-16 md:h-24 bg-white/40"></div>
             </div>
 
+            {/* Reward Notification Overlay */}
+            <AnimatePresence>
+              {showRewardNotification && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: -20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 1.05, transition: { duration: 1.5 } }}
+                  className="absolute top-1/4 pt-10 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center pointer-events-none text-center w-full"
+                >
+                  <div className="w-16 h-16 rounded-full bg-rose-500/20 flex items-center justify-center backdrop-blur-md border border-rose-300/30 mb-4 shadow-[0_0_30px_rgba(244,63,94,0.4)]">
+                    <Leaf className="w-8 h-8 text-rose-300" />
+                  </div>
+                  <h2 className="text-2xl md:text-3xl font-light tracking-[0.3em] text-white mb-3 font-serif italic">心之绽放</h2>
+                  <p className="text-white/70 tracking-[0.2em] text-[10px] md:text-xs font-sans">五分钟正念达成，全新境界已解锁</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* Main Interactive Area */}
             <main className="flex-1 flex flex-col items-center justify-center relative z-20 px-4 md:px-24 w-full">
-              <BreathingVisualizer />
-              <FloatingThoughts onClear={() => setThoughtsCleared(prev => prev + 1)} />
+              <BreathingVisualizer isRewarded={rewardAchieved} />
             </main>
             
             {/* Bottom Session Controls */}
-            <footer className="grid grid-cols-2 md:grid-cols-3 items-end px-6 md:px-12 pb-8 md:pb-12 z-30 pointer-events-auto gap-4">
+            <footer className="flex justify-between items-end px-6 md:px-12 pb-8 md:pb-12 z-30 pointer-events-auto">
               <div className="flex-col space-y-2 md:space-y-4 hidden md:flex">
                 <div className="text-[9px] md:text-[10px] tracking-[0.2em] text-white/40 font-sans">当前音景</div>
-                <div className="text-xs md:text-sm text-white/80 font-light flex items-center">
-                  <span className="w-1.5 h-1.5 rounded-full bg-teal-400 mr-2 md:mr-3 shadow-[0_0_8px_#2dd4bf]"></span>
-                  午夜雨声
+                <div className="text-xs md:text-sm text-white/80 font-light flex items-center transition-colors duration-1000">
+                  <span className={`w-1.5 h-1.5 rounded-full mr-2 md:mr-3 shadow-[0_0_8px_currentColor] transition-colors duration-1000 ${rewardAchieved ? 'text-rose-400 bg-rose-400' : 'text-teal-400 bg-teal-400'}`}></span>
+                  {rewardAchieved ? '超脱之境' : '宇宙共鸣'}
                 </div>
               </div>
 
-              <div className="flex justify-start md:justify-center items-end col-span-1">
-                <button 
-                  onClick={() => setIsPlaying(false)}
-                  className="px-6 py-3 md:px-10 md:py-4 rounded-full bg-white/5 border border-white/10 text-white text-[10px] md:text-xs tracking-[0.2em] md:tracking-[0.3em] hover:bg-white/10 backdrop-blur-md transition-all duration-300 whitespace-nowrap"
-                >
-                  结束冥想
-                </button>
-              </div>
-
-              <div className="flex flex-col items-end space-y-2 md:space-y-4 col-span-1">
+              <div className="flex flex-col items-end space-y-2 md:space-y-4 ml-auto">
                 <div className="text-[9px] md:text-[10px] tracking-[0.2em] text-white/40 font-sans">经过时间</div>
-                <div className="text-lg md:text-xl font-light tabular-nums text-white/80 tracking-widest font-sans">{formatTime(timeSpent)}</div>
+                <div className={`text-lg md:text-xl font-light tabular-nums tracking-widest font-sans transition-colors duration-1000 ${rewardAchieved ? 'text-rose-100/90' : 'text-white/80'}`}>
+                  {formatTime(timeSpent)}
+                </div>
               </div>
             </footer>
           </motion.div>
-        )}
       </AnimatePresence>
     </div>
   );
