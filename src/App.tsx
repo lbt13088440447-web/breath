@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Leaf, Maximize2, Volume2, VolumeX } from 'lucide-react';
+import { Leaf, Maximize2, Volume2, VolumeX, Vibrate, VibrateOff } from 'lucide-react';
 import { BreathingVisualizer } from './components/BreathingVisualizer';
 import { cosmicSynth } from './utils/audio';
 
@@ -9,6 +9,7 @@ export default function App() {
   const [rewardAchieved, setRewardAchieved] = useState(false);
   const [showRewardNotification, setShowRewardNotification] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [vibrateEnabled, setVibrateEnabled] = useState(false);
 
   useEffect(() => {
     if (soundEnabled) {
@@ -50,8 +51,10 @@ export default function App() {
   };
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden flex flex-col font-serif select-none text-white touch-none">
-      <div className="absolute inset-0 atmosphere z-0" />
+    <div 
+      className="relative w-screen h-screen overflow-hidden flex flex-col font-serif select-none text-white cursor-default"
+    >
+      <div className="absolute inset-0 atmosphere z-0 pointer-events-none" />
       
       <AnimatePresence mode="wait">
         <motion.div
@@ -70,7 +73,14 @@ export default function App() {
                   {rewardAchieved ? '心之绽放' : '宁静之海'}
                 </span>
               </div>
-              <div className="flex items-center space-x-4 md:space-x-8">
+              <div className="flex items-center space-x-2 md:space-x-4">
+                <button 
+                  onClick={() => setVibrateEnabled(!vibrateEnabled)}
+                  className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-white/5 transition-colors"
+                  title={vibrateEnabled ? "关闭振动" : "开启振动"}
+                >
+                  {vibrateEnabled ? <Vibrate className="w-4 h-4 md:w-5 md:h-5" /> : <VibrateOff className="w-4 h-4 md:w-5 md:h-5" />}
+                </button>
                 <button 
                   onClick={() => setSoundEnabled(!soundEnabled)}
                   className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-white/5 transition-colors"
@@ -121,7 +131,7 @@ export default function App() {
 
             {/* Main Interactive Area */}
             <main className="flex-1 flex flex-col items-center justify-center relative z-20 px-4 md:px-24 w-full">
-              <BreathingVisualizer isRewarded={rewardAchieved} />
+              <BreathingVisualizer isRewarded={rewardAchieved} vibrateEnabled={vibrateEnabled} />
             </main>
             
             {/* Bottom Session Controls */}
