@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { cosmicSynth } from '../utils/audio';
 
 // 4-7-8 Breathing Technique
 const PHASES = [
@@ -66,10 +67,10 @@ function BreathingSphere({ phaseIndex, phase, isRewarded, vibrateEnabled }: Brea
   }, [phaseIndex, vibrateEnabled]);
 
   // Dynamic classes based on reward state
-  const ring1Class = isRewarded ? "border-rose-400/30" : "border-teal-400/20";
-  const ring2Class = isRewarded ? "border-rose-400/20" : "border-teal-400/10";
+  const ring1Class = isRewarded ? "border-sky-400/30" : "border-teal-400/20";
+  const ring2Class = isRewarded ? "border-sky-400/20" : "border-teal-400/10";
   const coreClass = isRewarded 
-    ? "from-rose-600/40 to-rose-400/40 shadow-[0_0_80px_rgba(244,63,94,0.4)]" 
+    ? "from-blue-600/40 to-sky-400/40 shadow-[0_0_80px_rgba(56,189,248,0.4)]" 
     : "from-teal-600/30 to-emerald-400/30 shadow-[0_0_80px_rgba(45,212,191,0.3)]";
 
   return (
@@ -117,7 +118,7 @@ function BreathingSphere({ phaseIndex, phase, isRewarded, vibrateEnabled }: Brea
         <motion.div
           key={`ripple-${secondTick}`}
           className={`absolute w-36 h-36 md:w-48 md:h-48 rounded-full border pointer-events-none transition-colors duration-1000 ${
-            isRewarded ? "border-rose-400/25 shadow-[0_0_20px_rgba(244,63,94,0.1)] bg-rose-400/2" : "border-teal-400/25 shadow-[0_0_20px_rgba(45,212,191,0.08)] bg-teal-400/2"
+            isRewarded ? "border-sky-400/25 shadow-[0_0_20px_rgba(56,189,248,0.1)] bg-sky-400/2" : "border-teal-400/25 shadow-[0_0_20px_rgba(45,212,191,0.08)] bg-teal-400/2"
           }`}
           initial={{ scale: phase.scale * 0.9, opacity: 0.7 }}
           animate={{ scale: phase.scale * 1.25, opacity: 0 }}
@@ -143,6 +144,9 @@ export function BreathingVisualizer({ isRewarded = false, vibrateEnabled = false
 
   useEffect(() => {
     const currentPhase = PHASES[phaseIndex];
+    
+    // Play melodic audio cue for this specific breathing phase
+    cosmicSynth.playPhaseSound(phaseIndex);
     
     // Distinct Phase Transition Signature Vibration
     if (vibrateEnabled && 'vibrate' in navigator) {
@@ -170,7 +174,7 @@ export function BreathingVisualizer({ isRewarded = false, vibrateEnabled = false
   }, [phaseIndex, vibrateEnabled]);
 
   const phase = PHASES[phaseIndex];
-  const detailTextClass = isRewarded ? "text-rose-200/60" : "text-teal-200/50";
+  const detailTextClass = isRewarded ? "text-sky-200/60" : "text-teal-200/50";
 
   return (
     <div className="flex flex-col items-center justify-center w-full">

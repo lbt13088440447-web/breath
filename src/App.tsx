@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Leaf, Maximize2, Volume2, VolumeX, Vibrate, VibrateOff } from 'lucide-react';
 import { BreathingVisualizer } from './components/BreathingVisualizer';
+import { EdgeSwipeHint } from './components/EdgeSwipeHint';
 import { cosmicSynth } from './utils/audio';
 
 export default function App() {
@@ -56,6 +57,7 @@ export default function App() {
     >
       <div className="absolute inset-0 atmosphere z-0 pointer-events-none" />
       
+      <EdgeSwipeHint />
       <AnimatePresence mode="wait">
         <motion.div
           key="game"
@@ -66,7 +68,7 @@ export default function App() {
             {/* Top Navigation Bar */}
             <nav className="flex justify-between items-center px-6 md:px-12 py-8 md:py-10 z-30 pointer-events-auto">
               <div className="flex flex-col">
-                <span className={`text-[9px] md:text-[10px] tracking-[0.2em] opacity-60 mb-1 font-sans transition-colors duration-1000 ${rewardAchieved ? 'text-rose-300' : 'text-teal-300'}`}>
+                <span className={`text-[9px] md:text-[10px] tracking-[0.2em] opacity-60 mb-1 font-sans transition-colors duration-1000 ${rewardAchieved ? 'text-sky-300' : 'text-teal-300'}`}>
                   {rewardAchieved ? '新境界' : '当前路径'}
                 </span>
                 <span className="text-lg md:text-xl font-light text-white italic transition-colors duration-1000">
@@ -120,8 +122,8 @@ export default function App() {
                   exit={{ opacity: 0, scale: 1.05, transition: { duration: 1.5 } }}
                   className="absolute top-1/4 pt-10 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center pointer-events-none text-center w-full"
                 >
-                  <div className="w-16 h-16 rounded-full bg-rose-500/20 flex items-center justify-center backdrop-blur-md border border-rose-300/30 mb-4 shadow-[0_0_30px_rgba(244,63,94,0.4)]">
-                    <Leaf className="w-8 h-8 text-rose-300" />
+                  <div className="w-16 h-16 rounded-full bg-sky-500/20 flex items-center justify-center backdrop-blur-md border border-sky-300/30 mb-4 shadow-[0_0_30px_rgba(56,189,248,0.4)]">
+                    <Leaf className="w-8 h-8 text-sky-300" />
                   </div>
                   <h2 className="text-2xl md:text-3xl font-light tracking-[0.3em] text-white mb-3 font-serif italic">心之绽放</h2>
                   <p className="text-white/70 tracking-[0.2em] text-[10px] md:text-xs font-sans">五分钟正念达成，全新境界已解锁</p>
@@ -139,14 +141,14 @@ export default function App() {
               <div className="flex-col space-y-2 md:space-y-4 hidden md:flex">
                 <div className="text-[9px] md:text-[10px] tracking-[0.2em] text-white/40 font-sans">当前音景</div>
                 <div className="text-xs md:text-sm text-white/80 font-light flex items-center transition-colors duration-1000">
-                  <span className={`w-1.5 h-1.5 rounded-full mr-2 md:mr-3 shadow-[0_0_8px_currentColor] transition-colors duration-1000 ${rewardAchieved ? 'text-rose-400 bg-rose-400' : 'text-teal-400 bg-teal-400'}`}></span>
+                  <span className={`w-1.5 h-1.5 rounded-full mr-2 md:mr-3 shadow-[0_0_8px_currentColor] transition-colors duration-1000 ${rewardAchieved ? 'text-sky-400 bg-sky-400' : 'text-teal-400 bg-teal-400'}`}></span>
                   {rewardAchieved ? '超脱之境' : '宇宙共鸣'}
                 </div>
               </div>
 
               <div className="flex flex-col items-end space-y-2 md:space-y-4 ml-auto">
                 <div className="text-[9px] md:text-[10px] tracking-[0.2em] text-white/40 font-sans">经过时间</div>
-                <div className={`text-lg md:text-xl font-light tabular-nums tracking-widest font-sans transition-colors duration-1000 ${rewardAchieved ? 'text-rose-100/90' : 'text-white/80'}`}>
+                <div className={`text-lg md:text-xl font-light tabular-nums tracking-widest font-sans transition-colors duration-1000 ${rewardAchieved ? 'text-sky-100/90' : 'text-white/80'}`}>
                   {formatTime(timeSpent)}
                 </div>
               </div>
